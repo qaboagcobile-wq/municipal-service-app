@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nelson Mandela Municipality Service Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status-pending { background-color: #fef3c7; color: #92400e; }
+        .status-assigned { background-color: #dbeafe; color: #1e40af; }
+        .status-completed { background-color: #d1fae5; color: #065f46; }
+        .priority-high { background-color: #fee2e2; color: #991b1b; }
+        .priority-medium { background-color: #fed7aa; color: #9a3412; }
+        .priority-low { background-color: #e0f2fe; color: #075985; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center gradient-bg p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden slide-in">
+            <div class="bg-blue-900 text-white p-8 text-center">
+                <div class="flex justify-center mb-4">
+                    <i data-lucide="landmark" class="w-16 h-16"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2">Nelson Mandela Municipality</h1>
+                <p class="text-blue-200">Service Request Management System</p>
+            </div>
+            
+            <div class="p-8">
+                <h2 class="text-2xl font-semibold text-center mb-8 text-gray-700">Select Your Role</h2>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Resident Role -->
+                    <button onclick="selectRole('resident')" class="group p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:shadow-lg transition-all duration-300 text-center">
+                        <div class="bg-blue-50 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-100">
+                            <i data-lucide="user" class="w-8 h-8 text-blue-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg mb-2">Resident</h3>
+                        <p class="text-sm text-gray-500">Report issues and track your service requests</p>
+                    </button>
+
+                    <!-- Councillor Role -->
+                    <button onclick="selectRole('councillor')" class="group p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:shadow-lg transition-all duration-300 text-center">
+                        <div class="bg-purple-50 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 group-hover:bg-purple-100">
+                            <i data-lucide="user-cog" class="w-8 h-8 text-purple-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg mb-2">Councillor</h3>
+                        <p class="text-sm text-gray-500">Manage issues and assign maintenance teams</p>
+                    </button>
+
+                    <!-- Maintenance Role -->
+                    <button onclick="selectRole('maintenance')" class="group p-6 border-2 border-gray-200 rounded-xl hover:border-green-500 hover:shadow-lg transition-all duration-300 text-center">
+                        <div class="bg-green-50 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 group-hover:bg-green-100">
+                            <i data-lucide="wrench" class="w-8 h-8 text-green-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg mb-2">Maintenance Team</h3>
+                        <p class="text-sm text-gray-500">View and update assigned tasks</p>
+                    </button>
+                </div>
+
+                <div class="mt-8 p-4 bg-blue-50 rounded-lg text-center text-sm text-blue-700">
+                    <i data-lucide="info" class="w-4 h-4 inline mr-1"></i>
+                    This system helps streamline municipal services for the community
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appScreen" class="hidden min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-600 text-white p-2 rounded-lg">
+                            <i data-lucide="landmark" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-bold text-gray-900">NMM Service Portal</h1>
+                            <p class="text-xs text-gray-500" id="currentRoleDisplay">Logged in as Resident</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button onclick="showNotifications()" class="relative p-2 text-gray-400 hover:text-gray-600">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                            <span id="notificationBadge" class="hidden absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                        </button>
+                        <button onclick="logout()" class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+            
+            <!-- RESIDENT DASHBOARD -->
+            <div id="residentView" class="hidden space-y-6">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-blue-600 to-blue-400 rounded-2xl p-6 text-white shadow-lg">
+                    <h2 class="text-2xl font-bold mb-2">Welcome, Resident!</h2>
+                    <p class="text-blue-100">Report municipal issues and track resolution progress in real-time.</p>
+                </div>
+
+                <!-- Report Issue Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+                        Report New Issue
+                    </h3>
+                    <form id="reportForm" onsubmit="submitIssue(event)" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Issue Category</label>
+                                <select id="issueCategory" required class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border p-2.5">
+                                    <option value="">Select category...</option>
+                                    <option value="electricity">⚡ Electricity Fault</option>
+                                    <option value="water">💧 Water Leak</option>
+                                    <option value="waste">🗑️ Waste Collection</option>
+                                    <option value="roads">🛣️ Road Damage</option>
+                                    <option value="streetlights">💡 Street Lighting</option>
+                                    <option value="sewage">🦠 Sewage Issue</option>
+                                    <option value="other">📋 Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Priority Level</label>
+                                <select id="issuePriority" required class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border p-2.5">
+                                    <option value="low">Low - Not urgent</option>
+                                    <option value="medium" selected>Medium - Moderate concern</option>
+                                    <option value="high">High - Emergency/Safety risk</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Location Address</label>
+                            <input type="text" id="issueLocation" required placeholder="Enter street address or landmark" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border p-2.5">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea id="issueDescription" rows="3" required placeholder="Describe the issue in detail..." class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border p-2.5"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Submit Report
+                        </button>
+                    </form>
+                </div>
+
+                <!-- My Reports -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-600"></i>
+                        My Reports
+                    </h3>
+                    <div id="residentIssuesList" class="space-y-3">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- COUNCILLOR DASHBOARD -->
+            <div id="councillorView" class="hidden space-y-6">
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">Total Issues</p>
+                                <p class="text-2xl font-bold text-gray-900" id="statTotal">0</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i data-lucide="inbox" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">Pending</p>
+                                <p class="text-2xl font-bold text-yellow-600" id="statPending">0</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <i data-lucide="clock" class="w-6 h-6 text-yellow-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">In Progress</p>
+                                <p class="text-2xl font-bold text-blue-600" id="statAssigned">0</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i data-lucide="loader" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">Completed</p>
+                                <p class="text-2xl font-bold text-green-600" id="statCompleted">0</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters & Actions -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="filterIssues('all')" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 filter-btn active" data-filter="all">All</button>
+                            <button onclick="filterIssues('pending')" class="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 filter-btn" data-filter="pending">Pending</button>
+                            <button onclick="filterIssues('assigned')" class="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 filter-btn" data-filter="assigned">Assigned</button>
+                            <button onclick="filterIssues('completed')" class="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 filter-btn" data-filter="completed">Completed</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="categoryFilter" onchange="refreshCouncillorView()" class="border-gray-300 rounded-lg text-sm p-2 border">
+                                <option value="all">All Categories</option>
+                                <option value="electricity">Electricity</option>
+                                <option value="water">Water</option>
+                                <option value="waste">Waste</option>
+                                <option value="roads">Roads</option>
+                                <option value="streetlights">Street Lights</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Issues Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold">All Reported Issues</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="councillorIssuesTable" class="divide-y divide-gray-200">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAINTENANCE DASHBOARD -->
+            <div id="maintenanceView" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-green-600 to-green-400 rounded-2xl p-6 text-white shadow-lg">
+                    <h2 class="text-2xl font-bold mb-2">Maintenance Team Portal</h2>
+                    <p class="text-green-100">View your assigned tasks and update job completion status.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 text-center">
+                        <p class="text-3xl font-bold text-blue-600" id="maintAssignedCount">0</p>
+                        <p class="text-sm text-gray-500">Assigned Tasks</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 text-center">
+                        <p class="text-3xl font-bold text-yellow-600" id="maintProgressCount">0</p>
+                        <p class="text-sm text-gray-500">In Progress</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 text-center">
+                        <p class="text-3xl font-bold text-green-600" id="maintCompletedCount">0</p>
+                        <p class="text-sm text-gray-500">Completed Today</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold mb-4">My Task List</h3>
+                    <div id="maintenanceTasksList" class="space-y-4">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Assign Team Modal -->
+    <div id="assignModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 slide-in">
+            <h3 class="text-lg font-semibold mb-4">Assign Maintenance Team</h3>
+            <p class="text-sm text-gray-500 mb-4">Issue ID: <span id="assignIssueId" class="font-mono font-medium"></span></p>
+            
+            <form onsubmit="confirmAssignment(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Team</label>
+                    <select id="teamSelect" required class="w-full border-gray-300 rounded-lg border p-2.5">
+                        <option value="">Choose team...</option>
+                        <option value="Team Alpha">Team Alpha (Electricity & Lighting)</option>
+                        <option value="Team Beta">Team Beta (Water & Sewage)</option>
+                        <option value="Team Gamma">Team Gamma (Roads & Waste)</option>
+                        <option value="Team Delta">Team Delta (General Maintenance)</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Notes for Team</label>
+                    <textarea id="assignmentNotes" rows="2" class="w-full border-gray-300 rounded-lg border p-2" placeholder="Special instructions..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeAssignModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Assign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Issue Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 slide-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-lg font-semibold">Issue Details</h3>
+                <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="detailContent" class="space-y-4">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-4 right-4 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-0 transition-transform duration-300 z-50 flex items-center gap-3">
+        <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+        <span id="toastMessage">Operation successful</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Data Management
+        let currentUser = null;
+        let issues = JSON.parse(localStorage.getItem('nmm_issues')) || [];
+        let currentFilter = 'all';
+
+        // Demo data initialization
+        if (issues.length === 0) {
+            issues = [
+                {
+                    id: 'ISS-001',
+                    category: 'electricity',
+                    priority: 'high',
+                    location: '123 Main Street, Ward 5',
+                    description: 'Power outage affecting entire block since yesterday evening.',
+                    status: 'pending',
+                    reportedBy: 'Resident',
+                    dateReported: new Date(Date.now() - 86400000).toISOString(),
+                    assignedTo: null,
+                    completedDate: null,
+                    notes: ''
+                },
+                {
+                    id: 'ISS-002',
+                    category: 'water',
+                    priority: 'medium',
+                    location: '45 Park Avenue, near shopping center',
+                    description: 'Water leak from main pipe, flooding the sidewalk.',
+                    status: 'assigned',
+                    reportedBy: 'Resident',
+                    dateReported: new Date(Date.now() - 172800000).toISOString(),
+                    assignedTo: 'Team Beta',
+                    completedDate: null,
+                    notes: 'Urgent repair needed'
+                },
+                {
+                    id: 'ISS-003',
+                    category: 'waste',
+                    priority: 'low',
+                    location: 'Community Park, Ward 3',
+                    description: 'Overflowing bins not collected for 3 days.',
+                    status: 'completed',
+                    reportedBy: 'Resident',
+                    dateReported: new Date(Date.now() - 259200000).toISOString(),
+                    assignedTo: 'Team Gamma',
+                    completedDate: new Date().toISOString(),
+                    notes: 'Collected and replaced bins'
+                }
+            ];
+            saveIssues();
+        }
+
+        function saveIssues() {
+            localStorage.setItem('nmm_issues', JSON.stringify(issues));
+        }
+
+        // Role Selection
+        function selectRole(role) {
+            currentUser = role;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            
+            const roleNames = {
+                'resident': 'Resident',
+                'councillor': 'Councillor',
+                'maintenance': 'Maintenance Team'
+            };
+            
+            document.getElementById('currentRoleDisplay').textContent = `Logged in as ${roleNames[role]}`;
+            
+            // Show appropriate view
+            document.getElementById('residentView').classList.add('hidden');
+            document.getElementById('councillorView').classList.add('hidden');
+            document.getElementById('maintenanceView').classList.add('hidden');
+            
+            if (role === 'resident') {
+                document.getElementById('residentView').classList.remove('hidden');
+                refreshResidentView();
+            } else if (role === 'councillor') {
+                document.getElementById('councillorView').classList.remove('hidden');
+                refreshCouncillorView();
+            } else if (role === 'maintenance') {
+                document.getElementById('maintenanceView').classList.remove('hidden');
+                refreshMaintenanceView();
+            }
+            
+            lucide.createIcons();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('appScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // Resident Functions
+        function submitIssue(e) {
+            e.preventDefault();
+            
+            const newIssue = {
+                id: 'ISS-' + String(issues.length + 1).padStart(3, '0'),
+                category: document.getElementById('issueCategory').value,
+                priority: document.getElementById('issuePriority').value,
+                location: document.getElementById('issueLocation').value,
+                description: document.getElementById('issueDescription').value,
+                status: 'pending',
+                reportedBy: 'Current Resident',
+                dateReported: new Date().toISOString(),
+                assignedTo: null,
+                completedDate: null,
+                notes: ''
+            };
+            
+            issues.unshift(newIssue);
+            saveIssues();
+            
+            showToast('Issue reported successfully! Ref: ' + newIssue.id);
+            document.getElementById('reportForm').reset();
+            refreshResidentView();
+        }
+
+        function refreshResidentView() {
+            const container = document.getElementById('residentIssuesList');
+            const myIssues = issues.filter(i => i.reportedBy === 'Current Resident' || i.reportedBy === 'Resident');
+            
+            if (myIssues.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No issues reported yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = myIssues.map(issue => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="font-mono text-sm text-gray-500">${issue.id}</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${getStatusClass(issue.status)}">
+                            ${issue.status.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="${getCategoryIcon(issue.category)}" class="w-4 h-4 text-gray-400"></i>
+                        <span class="font-medium capitalize">${issue.category}</span>
+                        <span class="px-2 py-0.5 rounded text-xs ${getPriorityClass(issue.priority)}">${issue.priority}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">${issue.location}</p>
+                    <p class="text-sm text-gray-700 mb-3">${issue.description}</p>
+                    ${issue.assignedTo ? `
+                        <div class="bg-blue-50 p-2 rounded text-sm text-blue-700 flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                            Assigned to ${issue.assignedTo}
+                        </div>
+                    ` : ''}
+                    ${issue.status === 'completed' ? `
+                        <div class="bg-green-50 p-2 rounded text-sm text-green-700 flex items-center gap-2">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Completed on ${new Date(issue.completedDate).toLocaleDateString()}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        // Councillor Functions
+        function refreshCouncillorView() {
+            // Update stats
+            const stats = {
+                total: issues.length,
+                pending: issues.filter(i => i.status === 'pending').length,
+                assigned: issues.filter(i => i.status === 'assigned').length,
+                completed: issues.filter(i => i.status === 'completed').length
+            };
+            
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statPending').textContent = stats.pending;
+            document.getElementById('statAssigned').textContent = stats.assigned;
+            document.getElementById('statCompleted').textContent = stats.completed;
+            
+            // Filter issues
+            let filtered = issues;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(i => i.status === currentFilter);
+            }
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(i => i.category === categoryFilter);
+            }
+            
+            const tbody = document.getElementById('councillorIssuesTable');
+            tbody.innerHTML = filtered.map(issue => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${issue.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 capitalize">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="${getCategoryIcon(issue.category)}" class="w-4 h-4"></i>
+                            ${issue.category}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">${issue.location}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 rounded text-xs font-medium ${getPriorityClass(issue.priority)} capitalize">
+                            ${issue.priority}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${getStatusClass(issue.status)}">
+                            ${issue.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        ${issue.assignedTo || '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        ${issue.status === 'pending' ? `
+                            <button onclick="openAssignModal('${issue.id}')" class="text-blue-600 hover:text-blue-900 mr-3">Assign</button>
+                        ` : issue.status === 'assigned' ? `
+                            <button onclick="viewDetails('${issue.id}')" class="text-gray-600 hover:text-gray-900 mr-3">View</button>
+                            <button onclick="unassignIssue('${issue.id}')" class="text-red-600 hover:text-red-900">Unassign</button>
+                        ` : `
+                            <button onclick="viewDetails('${issue.id}')" class="text-blue-600 hover:text-blue-900">View Details</button>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function filterIssues(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-100', 'text-blue-700', 'border-blue-500');
+                btn.classList.add('bg-white', 'border-gray-300');
+                if (btn.dataset.filter === status) {
+                    btn.classList.add('active', 'bg-blue-50', 'border-blue-500', 'text-blue-700');
+                    btn.classList.remove('bg-white', 'border-gray-300');
+                }
+            });
+            refreshCouncillorView();
+        }
+
+        function openAssignModal(issueId) {
+            document.getElementById('assignIssueId').textContent = issueId;
+            document.getElementById('assignModal').classList.remove('hidden');
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignModal').classList.add('hidden');
+        }
+
+        function confirmAssignment(e) {
+            e.preventDefault();
+            const issueId = document.getElementById('assignIssueId').textContent;
+            const team = document.getElementById('teamSelect').value;
+            const notes = document.getElementById('assignmentNotes').value;
+            
+            const issue = issues.find(i => i.id === issueId);
+            if (issue) {
+                issue.status = 'assigned';
+                issue.assignedTo = team;
+                issue.notes = notes;
+                saveIssues();
+                showToast(`Assigned ${issueId} to ${team}`);
+                closeAssignModal();
+                refreshCouncillorView();
+            }
+        }
+
+        function unassignIssue(issueId) {
+            if (confirm('Are you sure you want to unassign this issue?')) {
+                const issue = issues.find(i => i.id === issueId);
+                if (issue) {
+                    issue.status = 'pending';
+                    issue.assignedTo = null;
+                    saveIssues();
+                    showToast('Issue unassigned successfully');
+                    refreshCouncillorView();
+                }
+            }
+        }
+
+        // Maintenance Functions
+        function refreshMaintenanceView() {
+            const myTasks = issues.filter(i => i.assignedTo && i.assignedTo.includes('Team'));
+            
+            document.getElementById('maintAssignedCount').textContent = myTasks.filter(i => i.status === 'assigned').length;
+            document.getElementById('maintProgressCount').textContent = myTasks.filter(i => i.status === 'assigned').length;
+            document.getElementById('maintCompletedCount').textContent = myTasks.filter(i => 
+                i.status === 'completed' && i.completedDate && new Date(i.completedDate).toDateString() === new Date().toDateString()
+            ).length;
+            
+            const container = document.getElementById('maintenanceTasksList');
+            const activeTasks = myTasks.filter(i => i.status === 'assigned');
+            
+            if (activeTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i data-lucide="clipboard-check" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                        <p>No active tasks assigned</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = activeTasks.map(task => `
+                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span class="font-mono text-sm text-gray-500">${task.id}</span>
+                                <h4 class="font-semibold text-gray-900 capitalize mt-1">${task.category} Issue</h4>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs font-medium ${getPriorityClass(task.priority)}">
+                                ${task.priority}
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-start gap-2 text-sm">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-gray-400 mt-0.5"></i>
+                                <span class="text-gray-700">${task.location}</span>
+                            </div>
+                            <div class="flex items-start gap-2 text-sm">
+                                <i data-lucide="file-text" class="w-4 h-4 text-gray-400 mt-0.5"></i>
+                                <span class="text-gray-700">${task.description}</span>
+                            </div>
+                            ${task.notes ? `
+                                <div class="flex items-start gap-2 text-sm bg-yellow-50 p-2 rounded">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-yellow-600 mt-0.5"></i>
+                                    <span class="text-yellow-800">${task.notes}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button onclick="viewDetails('${task.id}')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                                View Details
+                            </button>
+                            <button onclick="completeTask('${task.id}')" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                Mark Complete
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        function completeTask(issueId) {
+            if (confirm('Confirm that this task has been completed successfully?')) {
+                const issue = issues.find(i => i.id === issueId);
+                if (issue) {
+                    issue.status = 'completed';
+                    issue.completedDate = new Date().toISOString();
+                    saveIssues();
+                    showToast('Task marked as completed!');
+                    refreshMaintenanceView();
+                }
+            }
+        }
+
+        // Common Functions
+        function viewDetails(issueId) {
+            const issue = issues.find(i => i.id === issueId);
+            if (!issue) return;
+            
+            const content = document.getElementById('detailContent');
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Issue ID</span>
+                            <p class="font-medium">${issue.id}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Date Reported</span>
+                            <p class="font-medium">${new Date(issue.dateReported).toLocaleString()}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Category</span>
+                            <p class="font-medium capitalize">${issue.category}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Priority</span>
+                            <p class="font-medium capitalize">${issue.priority}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Status</span>
+                            <p><span class="inline-block px-2 py-1 rounded text-xs font-medium ${getStatusClass(issue.status)}">${issue.status}</span></p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Assigned To</span>
+                            <p class="font-medium">${issue.assignedTo || 'Not assigned'}</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500 text-sm">Location</span>
+                        <p class="font-medium">${issue.location}</p>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500 text-sm">Description</span>
+                        <p class="text-gray-700 mt-1 bg-gray-50 p-3 rounded-lg">${issue.description}</p>
+                    </div>
+                    
+                    ${issue.completedDate ? `
+                        <div>
+                            <span class="text-gray-500 text-sm">Completed Date</span>
+                            <p class="font-medium text-green-600">${new Date(issue.completedDate).toLocaleString()}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showNotifications() {
+            showToast('Notification system coming soon!');
+        }
+
+        // Helper Functions
+        function getStatusClass(status) {
+            const classes = {
+                'pending': 'status-pending',
+                'assigned': 'status-assigned',
+                'completed': 'status-completed'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        function getPriorityClass(priority) {
+            const classes = {
+                'high': 'priority-high',
+                'medium': 'priority-medium',
+                'low': 'priority-low'
+            };
+            return classes[priority] || 'bg-gray-100 text-gray-600';
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'electricity': 'zap',
+                'water': 'droplets',
+                'waste': 'trash-2',
+                'roads': 'road',
+                'streetlights': 'lightbulb',
+                'sewage': 'biohazard',
+                'other': 'file-text'
+            };
+            return icons[category] || 'alert-circle';
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.id === 'assignModal') closeAssignModal();
+            if (event.target.id === 'detailModal') closeDetailModal();
+        }
+    </script>
+</body>
+</html>
